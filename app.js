@@ -1,27 +1,69 @@
 (function () {
-  const DATA = window.TIFA_DATA;
+  let DATA = window.TIFA_DATA;
   const STORAGE_FAVS = "tifa_menu_favs_v1";
   const STORAGE_LANG = "tifa_menu_lang_v1";
+  let drawerReturnFocus = null;
+  let itemModalReturnFocus = null;
+  let favoritesModalReturnFocus = null;
+
+  function readStorage(key, fallback) {
+    try {
+      const value = localStorage.getItem(key);
+      return value === null ? fallback : value;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // The menu remains usable when browser storage is disabled or full.
+    }
+  }
+
+  try {
+    const localMenuDraft = localStorage.getItem("tifa_menu_local_draft_v1");
+    if (localMenuDraft) {
+      const parsedDraft = JSON.parse(localMenuDraft);
+      if (parsedDraft && Array.isArray(parsedDraft.categories) && parsedDraft.brand && parsedDraft.ui) DATA = parsedDraft;
+    }
+  } catch {
+    // Ignore an unavailable or invalid local draft and keep the bundled menu.
+  }
+
+  function readFavorites() {
+    try {
+      const parsed = JSON.parse(readStorage(STORAGE_FAVS, "[]"));
+      return Array.isArray(parsed) ? parsed.filter((id) => typeof id === "string") : [];
+    } catch {
+      return [];
+    }
+  }
 
   const state = {
-    lang: localStorage.getItem(STORAGE_LANG) || "ar",
+    lang: readStorage(STORAGE_LANG, "ar") === "en" ? "en" : "ar",
     route: "home",
     prevRoute: "home",
     searchOpen: false,
     searchQuery: "",
     activeCategoryId: DATA.categories[0]?.id || "",
-    favorites: new Set(JSON.parse(localStorage.getItem(STORAGE_FAVS) || "[]")),
+    favorites: new Set(readFavorites()),
     selectedItemId: null,
     ratings: { overall: 0, quality: 0, service: 0, cleanliness: 0 },
   };
 
   // Lookup map for all items
-  const itemsMap = new Map();
-  DATA.categories.forEach((cat) => {
-    cat.items.forEach((item) => {
-      itemsMap.set(item.id, { ...item, categoryId: cat.id });
+  let itemsMap = new Map();
+  function rebuildItemsMap() {
+    itemsMap = new Map();
+    DATA.categories.forEach((cat) => {
+      cat.items.forEach((item) => {
+        itemsMap.set(item.id, { ...item, categoryId: cat.id });
+      });
     });
-  });
+  }
 
   // Helpers
   const t = (key) => DATA.ui[state.lang][key] ?? key;
@@ -36,20 +78,6 @@
     const max = Math.max(...valid);
     return min === max ? `${cur} ${min}` : `${cur} ${min} - ${cur} ${max}`;
   };
-
-  function renderVisualMarkup(item, extraClass = "") {
-    if (item.image) {
-      return `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(loc(item.name))}" class="item-img ${extraClass}" loading="lazy" />`;
-    }
-    const theme = item.theme || "meat";
-    const emoji = item.emoji || "🍽️";
-    return `
-      <div class="dish-visual dish-theme-${escapeHtml(theme)}">
-        <div class="dish-visual-ring">
-          <span class="dish-visual-emoji" role="img" aria-label="${escapeHtml(loc(item.name))}">${emoji}</span>
-        </div>
-      </div>`;
-  }
 
   const escapeHtml = (str) =>
     String(str || "")
@@ -79,7 +107,7 @@
   }
 
   function saveFavorites() {
-    localStorage.setItem(STORAGE_FAVS, JSON.stringify(Array.from(state.favorites)));
+    writeStorage(STORAGE_FAVS, JSON.stringify(Array.from(state.favorites)));
   }
 
   function syncLangToDom() {
@@ -108,7 +136,7 @@
     const parts = raw.split("/").filter(Boolean);
     if (parts[0] === "ar" || parts[0] === "en") {
       state.lang = parts[0];
-      localStorage.setItem(STORAGE_LANG, state.lang);
+      writeStorage(STORAGE_LANG, state.lang);
     }
     const r = parts[1];
     if (["home", "menu", "about", "feedback"].includes(r)) {
@@ -208,23 +236,20 @@
     }
     emptyEl.hidden = true;
 
-    let renderedFirstCard = false;
     sectionsEl.innerHTML = filtered
       .map((cat) => {
         const noteText = loc(cat.note);
         const cardsHtml = cat.items
           .map((item) => {
-            const isFirst = !renderedFirstCard && !state.searchQuery;
-            renderedFirstCard = true;
             const isFav = state.favorites.has(item.id);
             const desc = loc(item.description);
             return `
               <button type="button" class="item-card" data-item-id="${escapeHtml(item.id)}">
-                <div class="item-img-wrap">
-                  ${renderVisualMarkup(item)}
+                <div class="item-card-meta">
+                  <span class="item-card-mark dish-theme-${escapeHtml(item.theme || cat.theme || "meat")}" aria-hidden="true"></span>
+                  <span class="item-category-label">${escapeHtml(loc(cat.name))}</span>
                   ${isFav ? `<span class="fav-dot" aria-label="Favorite"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>` : ""}
                   ${item.isNew ? `<span class="new-badge new-badge-corner">${escapeHtml(t("newBadge"))}</span>` : ""}
-                  ${isFirst ? `<span class="tap-hint">${escapeHtml(t("tapForDetails"))}</span>` : ""}
                 </div>
                 <div class="item-body">
                   <div>
@@ -238,7 +263,7 @@
           .join("");
 
         return `
-          <section class="menu-section" id="section-${escapeHtml(cat.id)}" data-section-id="${escapeHtml(cat.id)}">
+          <section class="menu-section" id="section-${escapeHtml(cat.id)}" data-section-id="${escapeHtml(cat.id)}" data-menu-theme="${escapeHtml(cat.theme || "meat")}">
             <div class="section-header">
               <h2 class="section-title">${escapeHtml(loc(cat.name))}</h2>
               ${noteText ? `<p class="section-note">${escapeHtml(noteText)}</p>` : ""}
@@ -254,10 +279,8 @@
       .map(
         (cat) => `
         <button type="button" class="drawer-cat-card" data-drawer-cat="${escapeHtml(cat.id)}">
-          ${cat.image ? `<img src="${escapeHtml(cat.image)}" alt="${escapeHtml(loc(cat.name))}" loading="lazy" />` : `<div class="drawer-cat-bg dish-theme-${escapeHtml(cat.theme || "meat")}"><span style="font-size:2.4rem;">${cat.emoji || "🍽️"}</span></div>`}
-          <div class="drawer-cat-overlay">
-            <span class="drawer-cat-label">${escapeHtml(loc(cat.name))}</span>
-          </div>
+          <span class="drawer-cat-mark dish-theme-${escapeHtml(cat.theme || "meat")}" aria-hidden="true"></span>
+          <span class="drawer-cat-label">${escapeHtml(loc(cat.name))}</span>
         </button>`
       )
       .join("");
@@ -278,7 +301,7 @@
       )
       .join("");
 
-    const socialsHtml = b.socials
+    const socialsHtml = (b.socials || [])
       .map(
         (s) => `
         <div class="info-row">
@@ -329,10 +352,7 @@
         ${websiteRow}
       </div>
 
-      <div class="info-card">
-        <h3>${escapeHtml(t("socialsLabel"))}</h3>
-        ${socialsHtml}
-      </div>
+      ${socialsHtml ? `<div class="info-card"><h3>${escapeHtml(t("socialsLabel"))}</h3>${socialsHtml}</div>` : ""}
     `;
   }
 
@@ -352,7 +372,7 @@
         const stars = [1, 2, 3, 4, 5]
           .map(
             (n) =>
-              `<button type="button" class="star-btn${n <= current ? " active" : ""}" data-rate-key="${r.key}" data-rate-val="${n}" aria-label="${n} stars">${starSvg}</button>`
+              `<button type="button" class="star-btn${n <= current ? " active" : ""}" data-rate-key="${r.key}" data-rate-val="${n}" aria-label="${n} ${escapeHtml(n === 1 ? t("starLabel") : t("starsLabel"))}" aria-pressed="${n === current}">${starSvg}</button>`
           )
           .join("");
         return `
@@ -373,19 +393,19 @@
         <div class="info-card">
           <div class="form-field">
             <label for="fb-comment">${escapeHtml(t("commentLabel"))}</label>
-            <textarea id="fb-comment" class="form-control"></textarea>
+            <textarea id="fb-comment" name="comment" class="form-control"></textarea>
           </div>
           <div class="form-field">
             <label for="fb-issue">${escapeHtml(t("issueLabel"))}</label>
-            <textarea id="fb-issue" class="form-control"></textarea>
+            <textarea id="fb-issue" name="issue" class="form-control"></textarea>
           </div>
           <div class="form-field">
             <label for="fb-phone">${escapeHtml(t("phoneLabel"))}</label>
-            <input id="fb-phone" type="tel" class="form-control" dir="ltr" />
+            <input id="fb-phone" name="phone" type="tel" class="form-control" dir="ltr" />
           </div>
           <div class="form-field" style="margin-bottom:0">
             <label for="fb-email">${escapeHtml(t("emailLabel"))}</label>
-            <input id="fb-email" type="email" class="form-control" dir="ltr" />
+            <input id="fb-email" name="email" type="email" class="form-control" dir="ltr" />
           </div>
         </div>
 
@@ -410,8 +430,6 @@
     if (!item) return;
     state.selectedItemId = itemId;
 
-    const modalImgWrap = document.querySelector(".modal-img-wrap");
-    modalImgWrap.innerHTML = renderVisualMarkup(item, "modal-img");
     document.getElementById("modal-title").textContent = loc(item.name);
     document.getElementById("modal-desc").textContent = loc(item.description);
 
@@ -434,8 +452,10 @@
     favBtn.classList.toggle("is-fav", state.favorites.has(itemId));
 
     const modal = document.getElementById("item-modal");
+    itemModalReturnFocus = document.activeElement;
     modal.hidden = false;
     document.body.style.overflow = "hidden";
+    modal.querySelector("[data-action='close-modal']").focus();
 
     const scrollEl = document.getElementById("modal-scroll");
     scrollEl.scrollTop = 0;
@@ -454,10 +474,13 @@
     document.getElementById("item-modal").hidden = true;
     document.body.style.overflow = "";
     state.selectedItemId = null;
+    itemModalReturnFocus?.focus();
+    itemModalReturnFocus = null;
   }
 
   function openFavoritesModal() {
     const modal = document.getElementById("fav-modal");
+    favoritesModalReturnFocus = document.activeElement;
     document.getElementById("fav-modal-title").textContent = t("favoritesTitle");
     const listEl = document.getElementById("fav-modal-list");
 
@@ -472,7 +495,7 @@
         .map(
           (item) => `
           <div class="fav-item-row" data-fav-open="${escapeHtml(item.id)}">
-            ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(loc(item.name))}" />` : `<div class="dish-theme-${escapeHtml(item.theme || "meat")}" style="width:58px;height:58px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;flex-shrink:0;">${item.emoji || "🍽️"}</div>`}
+            <span class="fav-item-mark dish-theme-${escapeHtml(item.theme || "meat")}" aria-hidden="true"></span>
             <div class="fav-item-info">
               <p class="fav-item-title">${escapeHtml(loc(item.name))}</p>
               <p class="fav-item-price">${escapeHtml(formatPrice(item.prices))}</p>
@@ -484,21 +507,29 @@
     }
     modal.hidden = false;
     document.body.style.overflow = "hidden";
+    modal.querySelector("[data-action='close-fav-modal']").focus();
   }
 
   function closeFavoritesModal() {
     document.getElementById("fav-modal").hidden = true;
     document.body.style.overflow = "";
+    favoritesModalReturnFocus?.focus();
+    favoritesModalReturnFocus = null;
   }
 
   function openDrawer() {
-    document.getElementById("category-drawer").hidden = false;
+    const drawer = document.getElementById("category-drawer");
+    drawerReturnFocus = document.activeElement;
+    drawer.hidden = false;
     document.body.style.overflow = "hidden";
+    drawer.querySelector("[data-action='close-drawer']").focus();
   }
 
   function closeDrawer() {
     document.getElementById("category-drawer").hidden = true;
     document.body.style.overflow = "";
+    drawerReturnFocus?.focus();
+    drawerReturnFocus = null;
   }
 
   function scrollToCategory(catId) {
@@ -614,7 +645,7 @@
   document.addEventListener("change", (e) => {
     if (e.target.matches("[data-action='change-lang']")) {
       state.lang = e.target.value;
-      localStorage.setItem(STORAGE_LANG, state.lang);
+      writeStorage(STORAGE_LANG, state.lang);
       window.location.hash = `#/${state.lang}/${state.route}`;
       renderAll();
     }
@@ -643,17 +674,65 @@
         showToast(t("feedbackError"));
         return;
       }
-      state.ratings = { overall: 0, quality: 0, service: 0, cleanliness: 0 };
-      renderFeedback();
-      showToast(t("feedbackSent"));
+      const form = new FormData(e.target);
+      const ratingLabels = {
+        overall: t("rateOverall"),
+        quality: t("rateQuality"),
+        service: t("rateService"),
+        cleanliness: t("rateCleanliness"),
+      };
+      const lines = [t("feedbackTitle"), ...Object.entries(state.ratings)
+        .filter(([, value]) => value > 0)
+        .map(([key, value]) => `${ratingLabels[key]}: ${value}/5`)];
+      const comment = String(form.get("comment") || "").trim();
+      const issue = String(form.get("issue") || "").trim();
+      const phone = String(form.get("phone") || "").trim();
+      const email = String(form.get("email") || "").trim();
+      if (comment) lines.push(`${t("commentLabel")}: ${comment}`);
+      if (issue) lines.push(`${t("issueLabel")}: ${issue}`);
+      if (phone) lines.push(`${t("phoneLabel")}: ${phone}`);
+      if (email) lines.push(`${t("emailLabel")}: ${email}`);
+      const whatsappNumber = String(DATA.brand.feedbackWhatsapp || "").replace(/\D/g, "");
+      if (!whatsappNumber) {
+        showToast(t("feedbackOpenFailed"));
+        return;
+      }
+      const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
+      const whatsappWindow = window.open(url, "_blank");
+      if (whatsappWindow) {
+        whatsappWindow.opener = null;
+        showToast(t("feedbackReady"));
+      } else {
+        showToast(t("feedbackOpenFailed"));
+      }
     }
   });
 
   document.addEventListener("keydown", (e) => {
+    const activeDialog = document.querySelector("[role='dialog']:not([hidden])");
     if (e.key === "Escape") {
-      closeDrawer();
-      closeItemModal();
-      closeFavoritesModal();
+      if (activeDialog?.id === "item-modal") closeItemModal();
+      else if (activeDialog?.id === "fav-modal") closeFavoritesModal();
+      else if (activeDialog?.id === "category-drawer") closeDrawer();
+      return;
+    }
+    if (e.key === "Tab" && activeDialog) {
+      const focusable = Array.from(activeDialog.querySelectorAll(
+        "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"
+      )).filter((element) => !element.hidden && element.getClientRects().length > 0);
+      if (!focusable.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !activeDialog.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !activeDialog.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 
@@ -692,10 +771,30 @@
     renderAll();
   });
 
-  // Boot
-  parseHash();
-  if (!window.location.hash) {
-    window.location.hash = `#/${state.lang}/${state.route}`;
+  // Load the published menu when a backend is configured; keep the bundled menu as fallback.
+  async function boot() {
+    const client = window.tifaSupabase;
+    if (client) {
+      try {
+        const { data, error } = await client
+          .from("menu_config")
+          .select("menu_data")
+          .eq("id", "main")
+          .maybeSingle();
+        if (!error && data?.menu_data?.categories && data?.menu_data?.brand && data?.menu_data?.ui) {
+          DATA = data.menu_data;
+        }
+      } catch {
+        // A published static copy remains available when the backend is temporarily unreachable.
+      }
+    }
+    rebuildItemsMap();
+    parseHash();
+    if (!window.location.hash) {
+      window.location.hash = `#/${state.lang}/${state.route}`;
+    }
+    renderAll();
   }
-  renderAll();
+
+  boot();
 })();
