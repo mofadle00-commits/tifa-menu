@@ -147,6 +147,7 @@ window.TIFA_DATA = {
       },
       theme: "meat",
       emoji: "🥙",
+      image: "assets/kofta_sandwich.jpg",
       items: [
         {
           id: "tifa-kofta-sandwich",
@@ -157,6 +158,7 @@ window.TIFA_DATA = {
           },
           theme: "meat",
           emoji: "🥙",
+          image: "assets/kofta_sandwich.jpg",
           isNew: true,
           prices: [{ label: { ar: "سندوتش", en: "Sandwich" }, amount: 40 }],
         },
@@ -169,6 +171,7 @@ window.TIFA_DATA = {
           },
           theme: "meat",
           emoji: "🫓",
+          image: "assets/hawawshi_cheese.jpg",
           prices: [{ label: { ar: "رغيف", en: "Loaf" }, amount: 35 }],
         },
         {
@@ -180,6 +183,7 @@ window.TIFA_DATA = {
           },
           theme: "meat",
           emoji: "🧀",
+          image: "assets/hawawshi_cheese.jpg",
           prices: [{ label: { ar: "رغيف", en: "Loaf" }, amount: 45 }],
         },
         {
@@ -191,6 +195,7 @@ window.TIFA_DATA = {
           },
           theme: "meat",
           emoji: "🔥",
+          image: "assets/hawawshi_cheese.jpg",
           isNew: true,
           prices: [{ label: { ar: "رغيف", en: "Loaf" }, amount: 55 }],
         },
@@ -307,6 +312,7 @@ window.TIFA_DATA = {
       },
       theme: "burger",
       emoji: "🍔",
+      image: "assets/loaded_burger.jpg",
       items: [
         {
           id: "beef-burger-fries",
@@ -317,6 +323,7 @@ window.TIFA_DATA = {
           },
           theme: "burger",
           emoji: "🍔",
+          image: "assets/loaded_burger.jpg",
           prices: [{ label: { ar: "سندوتش + بطاطس", en: "Single + Fries" }, amount: 100 }],
         },
         {
@@ -328,6 +335,7 @@ window.TIFA_DATA = {
           },
           theme: "burger",
           emoji: "🧀",
+          image: "assets/loaded_burger.jpg",
           isNew: true,
           prices: [{ label: { ar: "كومبو", en: "Loaded" }, amount: 140 }],
         },
@@ -340,6 +348,7 @@ window.TIFA_DATA = {
           },
           theme: "burger",
           emoji: "🔥",
+          image: "assets/loaded_burger.jpg",
           prices: [{ label: { ar: "دبل 600 جم", en: "Double 600g" }, amount: 180 }],
         },
       ],
