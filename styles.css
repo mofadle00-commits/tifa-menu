@@ -2322,3 +2322,57 @@ html[dir="rtl"] .item-card::before { clip-path:none; }
  .item-card { min-height:145px; }
 }
 .home-center { isolation:isolate; }
+
+/* The source logo stays visible; its name becomes a living, cursor-reactive wordmark. */
+.home-center {
+  --pointer-x: 0px;
+  --pointer-y: 0px;
+  --pointer-glow-x: 50%;
+  --pointer-glow-y: 50%;
+  background-image: radial-gradient(ellipse 260px 190px at var(--pointer-glow-x) var(--pointer-glow-y), rgba(255, 118, 40, .11), transparent 75%);
+  transition: background-position .25s ease;
+}
+.home-center::before {
+  transform: translate3d(calc(var(--pointer-x) * -.65), calc(var(--pointer-y) * -.65), 0) rotate(13deg);
+  transition: transform .45s cubic-bezier(.2,.75,.25,1);
+}
+.home-title {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  color: transparent;
+  background: linear-gradient(112deg, #ba142b 3%, #f24b35 30%, #ff8128 53%, #e8293b 76%, #a9152b 100%);
+  background-size: 220% 160%;
+  background-position: calc(50% + var(--pointer-x)) 50%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  text-shadow: 0 5px 0 rgba(244, 228, 59, .8), 0 12px 26px rgba(213, 30, 50, .16);
+  letter-spacing: -.055em;
+  transform: translate3d(var(--pointer-x), var(--pointer-y), 0) rotate(calc(var(--pointer-x) * .08));
+  transition: transform .38s cubic-bezier(.2,.75,.25,1), background-position .38s ease, filter .38s ease;
+  filter: drop-shadow(0 5px 0 rgba(255,255,255,.72));
+  isolation: isolate;
+}
+.home-title::after {
+  content: attr(data-wordmark);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: transparent;
+  background: linear-gradient(180deg, rgba(255,255,255,.88), transparent 42%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  opacity: .5;
+  transform: translate3d(calc(var(--pointer-x) * -.2), calc(var(--pointer-y) * -.2), 0) skewX(-5deg);
+  transition: transform .38s cubic-bezier(.2,.75,.25,1), opacity .38s ease;
+  pointer-events: none;
+}
+.home-center:hover .home-title { filter: drop-shadow(0 7px 0 rgba(255,255,255,.8)) drop-shadow(0 12px 18px rgba(213,30,50,.12)); }
+.home-subtitle { color: #4f535d; }
+@media (prefers-reduced-motion: reduce) {
+  .home-center::before, .home-title, .home-title::after { transition: none; }
+}
+@media (max-width: 640px) {
+  .home-center { background-image: none; }
+  .home-title { letter-spacing: -.035em; }
+}

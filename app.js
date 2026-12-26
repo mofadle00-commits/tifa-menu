@@ -162,7 +162,9 @@
   }
 
   function renderHome() {
-    document.getElementById("home-brand-name").textContent = loc(DATA.brand.name);
+    const brandName = document.getElementById("home-brand-name");
+    brandName.textContent = loc(DATA.brand.name);
+    brandName.dataset.wordmark = loc(DATA.brand.name);
     document.getElementById("home-brand-sub").textContent = loc(DATA.brand.tagline);
     document.getElementById("btn-main-menu").textContent = t("mainMenu");
     document.getElementById("btn-home-feedback").textContent = t("feedbackCta");
@@ -174,6 +176,33 @@
           `<a class="social-icon-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(s.label)}">${socialSvg(s.id)}</a>`
       )
       .join("");
+
+    const home = document.querySelector(".home-center");
+    if (home && !home.dataset.liquidBound && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      home.dataset.liquidBound = "true";
+      let frame = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+      home.addEventListener("pointermove", (event) => {
+        const rect = home.getBoundingClientRect();
+        pointerX = (event.clientX - rect.left) / rect.width * 2 - 1;
+        pointerY = (event.clientY - rect.top) / rect.height * 2 - 1;
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          home.style.setProperty("--pointer-x", `${(pointerX * 7).toFixed(1)}px`);
+          home.style.setProperty("--pointer-y", `${(pointerY * 5).toFixed(1)}px`);
+          home.style.setProperty("--pointer-glow-x", `${((pointerX + 1) * 50).toFixed(1)}%`);
+          home.style.setProperty("--pointer-glow-y", `${((pointerY + 1) * 50).toFixed(1)}%`);
+          frame = 0;
+        });
+      }, { passive: true });
+      home.addEventListener("pointerleave", () => {
+        home.style.setProperty("--pointer-x", "0px");
+        home.style.setProperty("--pointer-y", "0px");
+        home.style.setProperty("--pointer-glow-x", "50%");
+        home.style.setProperty("--pointer-glow-y", "50%");
+      }, { passive: true });
+    }
   }
 
   function getFilteredCategories() {
