@@ -104,3 +104,17 @@ input, textarea, select { min-height:46px; border-radius:10px; border-color:#dcd
 .editor-sidebar { border-radius:12px; background:#f9f7f2; }
 .price-row-editor { border-radius:12px; background:#faf9f6; }
 @media (max-width:760px) { .admin-shell{width:calc(100% - 24px)} .login-panel{padding:28px 22px} }
+
+/* Cool gray and liquid accent system for the TIFA management workspace. */
+:root { --admin-bg:#eceef1; --admin-surface:rgba(255,255,255,.84); --admin-ink:#19191d; --admin-muted:#666a73; --admin-border:#d9dce2; --admin-primary:#d51e32; --admin-primary-hover:#ad1729; --admin-danger:#ad1729; }
+body { background:radial-gradient(ellipse at 10% 2%,rgba(255,255,255,.92),transparent 35rem),radial-gradient(ellipse at 95% 48%,rgba(244,228,59,.15),transparent 28rem),#eceef1; }
+.login-panel,.admin-panel { background:rgba(255,255,255,.78); border-color:rgba(255,255,255,.82); border-radius:26px 20px 28px 18px; box-shadow:0 25px 70px rgba(45,49,58,.1); backdrop-filter:blur(16px); }
+.login-panel::before { height:9px; background:linear-gradient(100deg,#d51e32,#f25732 42%,#ff842c 66%,#f4e43b); filter:blur(.2px); }
+input,textarea,select { border-color:#d8dbe1; border-radius:13px; background:rgba(255,255,255,.88); }
+.button { border-radius:13px; }
+.button-primary { background:linear-gradient(125deg,#c81730,#ef4333 52%,#ff7928); box-shadow:0 7px 17px rgba(213,30,50,.2); }
+.admin-tabs { background:rgba(218,221,227,.65); border:1px solid rgba(255,255,255,.8); border-radius:18px; }
+.admin-tab { border-radius:13px; }
+.admin-tab.active { color:#fff; background:linear-gradient(125deg,#c81730,#ef4333 52%,#ff7928); box-shadow:0 5px 13px rgba(213,30,50,.18); }
+.editor-sidebar,.price-row-editor { background:rgba(239,240,243,.75); border-color:rgba(255,255,255,.9); border-radius:17px; }
+@media(max-width:760px) { .login-panel,.admin-panel { border-radius:21px; } }
