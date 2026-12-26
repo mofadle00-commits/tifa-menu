@@ -163,8 +163,9 @@
 
   function renderHome() {
     const brandName = document.getElementById("home-brand-name");
-    brandName.textContent = loc(DATA.brand.name);
-    brandName.dataset.wordmark = loc(DATA.brand.name);
+    const localizedBrandName = loc(DATA.brand.name);
+    brandName.textContent = "TIFA";
+    brandName.dataset.wordmark = "TIFA";
     document.getElementById("home-brand-sub").textContent = loc(DATA.brand.tagline);
     document.getElementById("btn-main-menu").textContent = t("mainMenu");
     document.getElementById("btn-home-feedback").textContent = t("feedbackCta");

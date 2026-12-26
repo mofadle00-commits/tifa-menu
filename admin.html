@@ -54,7 +54,22 @@
       </nav>
 
       <section id="admin-panel-products" class="admin-panel">
-        <div class="panel-intro"><h2>المنتجات والأسعار</h2><p>اختَر القسم والصنف لتعديل الاسم والوصف والأسعار بالعربية والإنجليزية.</p></div>
+        <div class="panel-intro"><h2>منيو قابل للتحرير</h2><p>اضغط علامة القلم بجوار أي اسم أو وصف أو سعر لتعديله مباشرة.</p></div>
+        <div class="visual-menu-toolbar">
+          <div><strong id="visual-menu-brand">TIFA</strong><button class="edit-pencil" type="button" data-visual-edit="brand-name" aria-label="تعديل اسم المطعم">✎</button>
+          <span id="visual-menu-tagline"></span><button class="edit-pencil" type="button" data-visual-edit="tagline" aria-label="تعديل الوصف المختصر">✎</button></div>
+          <button id="visual-add-category" class="button button-outline" type="button">＋ إضافة قسم</button>
+        </div>
+        <div id="visual-menu-preview" class="visual-menu-preview"></div>
+        <div id="inline-edit-dialog" class="inline-edit-backdrop" hidden>
+          <form id="inline-edit-form" class="inline-edit-card" role="dialog" aria-modal="true" aria-labelledby="inline-edit-title">
+            <div class="inline-edit-heading"><h2 id="inline-edit-title">تعديل النص</h2><button id="inline-edit-close" class="edit-pencil" type="button" aria-label="إغلاق">×</button></div>
+            <label id="inline-label-ar">النص بالعربية<input id="inline-value-ar" /></label>
+            <label id="inline-label-en">النص بالإنجليزية<input id="inline-value-en" dir="ltr" /></label>
+            <label id="inline-label-amount" hidden>السعر بالجنيه<input id="inline-value-amount" type="number" min="0" step="1" /></label>
+            <div class="inline-edit-actions"><button id="inline-edit-cancel" class="button button-outline" type="button">إلغاء</button><button class="button button-primary" type="submit">حفظ التعديل</button></div>
+          </form>
+        </div>
         <div class="editor-layout">
           <aside class="editor-sidebar">
             <label>القسم<select id="product-category-select"></select></label>

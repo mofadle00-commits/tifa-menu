@@ -1,7 +1,7 @@
 window.TIFA_DATA = {
   brand: {
     name: {
-      ar: "مطعم TIFA",
+      ar: "مطعم تيفا",
       en: "TIFA Restaurant",
     },
     fullName: {

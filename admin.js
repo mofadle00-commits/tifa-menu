@@ -136,6 +136,56 @@
     ).join("\n");
   }
 
+  function renderVisualMenu() {
+    const brandName = state.data.brand?.name || {};
+    const visibleBrandName = brandName.ar || "مطعم تيفا";
+    byId("visual-menu-brand").textContent = /^مطعم\s*TIFA$/i.test(visibleBrandName) ? "مطعم تيفا" : visibleBrandName;
+    byId("visual-menu-tagline").textContent = state.data.brand?.tagline?.ar || "";
+    byId("visual-menu-preview").innerHTML = state.data.categories.map((category) => `
+      <section class="preview-menu-section">
+        <header class="preview-section-heading">
+          <div><h3>${escapeHtml(category.name?.ar || "قسم جديد")}</h3><button class="edit-pencil" type="button" data-visual-edit="category-name" data-category-id="${escapeHtml(category.id)}" aria-label="تعديل اسم القسم">✎</button>
+            ${category.note?.ar ? `<p>${escapeHtml(category.note.ar)} <button class="edit-pencil" type="button" data-visual-edit="category-note" data-category-id="${escapeHtml(category.id)}" aria-label="تعديل وصف القسم">✎</button></p>` : `<button class="edit-pencil edit-note-add" type="button" data-visual-edit="category-note" data-category-id="${escapeHtml(category.id)}">＋ إضافة وصف</button>`}
+          </div><button class="button button-outline preview-add-product" type="button" data-add-product-category="${escapeHtml(category.id)}">＋ إضافة منتج</button>
+        </header>
+        <div class="preview-items-grid">
+          ${category.items.map((item) => `<article class="preview-product-card">
+            <div class="preview-product-title"><h4>${escapeHtml(item.name?.ar || "منتج جديد")}</h4><button class="edit-pencil" type="button" data-visual-edit="item-name" data-category-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="تعديل اسم المنتج">✎</button></div>
+            ${item.description?.ar ? `<div class="preview-product-description"><p>${escapeHtml(item.description.ar)}</p><button class="edit-pencil" type="button" data-visual-edit="item-description" data-category-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" aria-label="تعديل وصف المنتج">✎</button></div>` : `<button class="edit-pencil edit-note-add" type="button" data-visual-edit="item-description" data-category-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}">＋ إضافة وصف</button>`}
+            <div class="preview-product-prices">${(item.prices || []).map((price, index) => `<div class="preview-price"><span>${escapeHtml(price.label?.ar || "سعر")}</span><strong>${price.amount === null || price.amount === undefined ? "يحدد السعر" : `${price.amount} ج.م`}</strong><button class="edit-pencil" type="button" data-visual-edit="item-price" data-category-id="${escapeHtml(category.id)}" data-item-id="${escapeHtml(item.id)}" data-price-index="${index}" aria-label="تعديل السعر">✎</button></div>`).join("")}</div>
+          </article>`).join("")}
+          <button class="preview-add-card" type="button" data-add-product-category="${escapeHtml(category.id)}"><span class="preview-add-mark">＋</span><strong>إضافة منتج</strong></button>
+        </div>
+      </section>`).join("");
+  }
+
+  function openVisualEditor(button) {
+    const kind = button.dataset.visualEdit;
+    const category = state.data.categories.find((row) => row.id === button.dataset.categoryId);
+    const item = category?.items.find((row) => row.id === button.dataset.itemId);
+    const isPrice = kind === "item-price";
+    let record;
+    if (kind === "brand-name") record = state.data.brand.name;
+    else if (kind === "tagline") record = state.data.brand.tagline;
+    else if (kind === "category-name") record = category?.name;
+    else if (kind === "category-note") record = category?.note;
+    else if (kind === "item-name") record = item?.name;
+    else if (kind === "item-description") record = item?.description;
+    else if (isPrice) record = item?.prices?.[Number(button.dataset.priceIndex)];
+    if (!record) return;
+    state.visualEdit = { kind, category, item, priceIndex: Number(button.dataset.priceIndex) };
+    const isName = ["brand-name", "category-name", "item-name"].includes(kind);
+    byId("inline-edit-title").textContent = isPrice ? "تعديل السعر والاختيار" : isName ? "تعديل الاسم" : "تعديل الوصف";
+    byId("inline-label-ar").firstChild.textContent = isPrice ? "الاختيار بالعربية" : isName ? "الاسم بالعربية" : "الوصف بالعربية";
+    byId("inline-label-en").firstChild.textContent = isPrice ? "الاختيار بالإنجليزية" : isName ? "الاسم بالإنجليزية" : "الوصف بالإنجليزية";
+    byId("inline-value-ar").value = isPrice ? record.label?.ar || "" : record.ar || "";
+    byId("inline-value-en").value = isPrice ? record.label?.en || "" : record.en || "";
+    byId("inline-label-amount").hidden = !isPrice;
+    byId("inline-value-amount").value = isPrice && record.amount !== null ? record.amount : "";
+    byId("inline-edit-dialog").hidden = false;
+    byId("inline-value-ar").focus();
+  }
+
   function renderAllEditors() {
     if (!state.categoryId || !state.data.categories.some((category) => category.id === state.categoryId)) {
       state.categoryId = state.data.categories[0]?.id || "";
@@ -145,6 +195,7 @@
     renderProducts();
     renderCategory();
     renderBusiness();
+    renderVisualMenu();
   }
 
   function setWorkspace(user) {
@@ -164,7 +215,7 @@
       loginMessage("هذا المستخدم غير موجود ضمن اختيارات الإدارة.");
       return;
     }
-    state.userLabel = managerId === "boka" ? "بوكا" : "عاطف باسور";
+    state.userLabel = managerId === "boka" ? "بوكا" : "عاطف";
     const { data: adminRow, error: adminError } = await client
       .from("menu_admins")
       .select("user_id")
@@ -268,7 +319,9 @@
     category.items.push(item);
     state.itemId = item.id;
     renderProducts();
-    byId("product-form").elements.nameAr.focus();
+    renderVisualMenu();
+    const editButton = byId("visual-menu-preview").querySelector(`[data-visual-edit="item-name"][data-item-id="${item.id}"]`);
+    if (editButton) openVisualEditor(editButton);
   });
 
   byId("delete-product").addEventListener("click", () => {
@@ -304,7 +357,8 @@
     state.categoryId = category.id;
     state.itemId = "";
     renderAllEditors();
-    byId("admin-panel-categories").querySelector("[name='nameAr']").focus();
+    const editButton = byId("visual-menu-preview").querySelector(`[data-visual-edit="category-name"][data-category-id="${category.id}"]`);
+    if (editButton) openVisualEditor(editButton);
   });
 
   byId("delete-category").addEventListener("click", () => {
@@ -345,6 +399,48 @@
       document.querySelectorAll("[data-admin-tab]").forEach((button) => button.classList.toggle("active", button === tab));
       document.querySelectorAll(".admin-panel").forEach((panel) => { panel.hidden = panel.id !== `admin-panel-${tab.dataset.adminTab}`; });
     });
+  });
+
+  byId("visual-menu-preview").addEventListener("click", (event) => {
+    const editButton = event.target.closest("[data-visual-edit]");
+    if (editButton) return openVisualEditor(editButton);
+    const addButton = event.target.closest("[data-add-product-category]");
+    if (!addButton) return;
+    state.categoryId = addButton.dataset.addProductCategory;
+    state.itemId = "";
+    byId("add-product").click();
+  });
+
+  byId("visual-add-category").addEventListener("click", () => byId("add-category").click());
+  byId("visual-menu-brand").nextElementSibling.addEventListener("click", (event) => openVisualEditor(event.currentTarget));
+  byId("visual-menu-tagline").nextElementSibling.addEventListener("click", (event) => openVisualEditor(event.currentTarget));
+  byId("inline-edit-close").addEventListener("click", () => { byId("inline-edit-dialog").hidden = true; });
+  byId("inline-edit-cancel").addEventListener("click", () => { byId("inline-edit-dialog").hidden = true; });
+  byId("inline-edit-dialog").addEventListener("click", (event) => {
+    if (event.target === byId("inline-edit-dialog")) byId("inline-edit-dialog").hidden = true;
+  });
+  byId("inline-edit-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const target = state.visualEdit;
+    if (!target) return;
+    const ar = byId("inline-value-ar").value.trim();
+    const en = byId("inline-value-en").value.trim();
+    const pair = { ar, en };
+    if (target.kind === "brand-name") state.data.brand.name = pair;
+    else if (target.kind === "tagline") state.data.brand.tagline = pair;
+    else if (target.kind === "category-name") target.category.name = pair;
+    else if (target.kind === "category-note") target.category.note = pair;
+    else if (target.kind === "item-name") target.item.name = pair;
+    else if (target.kind === "item-description") target.item.description = pair;
+    else if (target.kind === "item-price") {
+      const price = target.item.prices[target.priceIndex];
+      price.label = pair;
+      const amount = byId("inline-value-amount").value.trim();
+      price.amount = amount === "" ? null : Number(amount);
+    }
+    byId("inline-edit-dialog").hidden = true;
+    renderAllEditors();
+    message("تم تعديل العنصر في المنيو. اضغط حفظ ونشر لتظهر التغييرات للعملاء.");
   });
 
   byId("publish-menu").addEventListener("click", async () => {
