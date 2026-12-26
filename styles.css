@@ -2024,6 +2024,88 @@ html[dir="rtl"] .section-header::after { background: repeating-linear-gradient(2
   .section-title { font-size: 1.12rem; }
 }
 
+/* TIFA refresh: confident typography, clean structure, restrained street-food accents. */
+:root {
+  --bg: #f7f5ef;
+  --primary: #c51f2d;
+  --primary-hover: #a91623;
+  --primary-soft: rgba(197, 31, 45, .09);
+  --text: #171717;
+  --text-muted: #5f5c57;
+  --text-subtle: #77736c;
+  --border: #e4dfd5;
+  --card-shadow: 0 8px 24px rgba(28, 23, 18, .055);
+  --accent-pop: #f1df38;
+  --accent-coral: #f2702d;
+}
+body { background: var(--bg); }
+.view-home { position: relative; width: min(100%, 1440px); min-height: 100svh; padding: 24px clamp(20px, 5vw, 72px) 30px; }
+.view-home::before { width: min(78vw, 760px); height: min(78vw, 760px); border: 1px solid rgba(197,31,45,.10); box-shadow: 0 0 0 28px rgba(241,223,56,.10), 0 0 0 58px rgba(242,112,45,.045); }
+.view-home::after { border-color: rgba(197,31,45,.13); }
+.home-topbar { min-height: 46px; }
+.home-center { position: relative; max-width: 880px; padding: 42px 36px 48px; margin: 30px auto; border: 1px solid rgba(23,23,23,.08); border-radius: 28px; background: rgba(255,255,255,.68); box-shadow: 0 24px 80px rgba(36,28,20,.07); }
+.home-center::before, .home-center::after { display: none; }
+.home-logo-wrap { width: clamp(116px, 16vw, 176px); height: clamp(116px, 16vw, 176px); margin-bottom: 24px; border: 7px solid #fff; border-radius: 24px; background: #fff; box-shadow: 0 14px 36px rgba(197,31,45,.16); }
+.home-logo-wrap::before, .home-logo-wrap::after { display: none; }
+.home-logo { border-radius: 17px; box-shadow: none; }
+.home-title { color: var(--text); font-size: clamp(2.7rem, 8vw, 5.2rem); line-height: 1; letter-spacing: .035em; text-shadow: 4px 4px 0 var(--accent-pop); }
+.home-subtitle { margin: 14px 0 34px; padding: 0; font-size: clamp(1rem, 2vw, 1.2rem); }
+.home-subtitle::before, .home-subtitle::after { display: none; }
+.home-cta-stack { max-width: 390px; gap: 13px; }
+.pill-btn { min-height: 56px; border-radius: 12px; font-weight: 800; }
+.pill-btn-primary { border-color: var(--primary); color: #fff; background: var(--primary); box-shadow: 4px 4px 0 var(--accent-pop); }
+.pill-btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 5px 6px 0 var(--accent-pop); }
+.pill-btn-outline { border: 1.5px solid #191919; color: #171717; background: #fff; }
+.pill-btn-outline:hover { color: var(--primary); background: #fff; }
+.circle-btn { color: var(--text); background: #fff; border: 1px solid var(--border); box-shadow: 0 3px 12px rgba(20,20,20,.06); }
+.circle-btn:hover { color: #fff; background: var(--primary); }
+.home-socials { gap: 12px; }
+.social-icon-link { color: var(--text); background: #fff; border-color: var(--border); }
+.menu-header { border: 0; border-bottom: 1px solid var(--border); box-shadow: 0 3px 16px rgba(20,20,20,.045); }
+.menu-header::before { display: none; }
+.menu-header-inner { height: 70px; }
+.category-bar { background: rgba(247,245,239,.96); border-color: var(--border); backdrop-filter: blur(12px); }
+.category-bar-inner { padding-block: 12px; }
+.category-pill { border: 1px solid var(--border); border-radius: 999px; padding: 9px 17px; color: #373430; background: #fff; box-shadow: none; font-weight: 700; }
+.category-pill:hover { color: var(--primary); background: #fff; transform: translateY(-1px); }
+.category-pill.active { border-color: #171717; color: #fff; background: #171717; box-shadow: inset 0 -3px 0 var(--accent-pop); }
+.menu-content { width: min(100%, 1360px); margin: 0 auto; padding: 24px clamp(16px, 3vw, 42px) 54px; }
+.menu-notice { position: relative; overflow: hidden; padding: 19px 24px; border: 0; border-radius: 14px; color: #fff; background: #191919; box-shadow: 4px 4px 0 var(--accent-pop); }
+.menu-notice::before { width: 6px; background: var(--accent-coral); }
+.menu-notice p:first-child { font-size: 1.05rem; font-weight: 800; }
+.menu-notice p + p { margin-top: 3px; color: rgba(255,255,255,.72); }
+.menu-section { margin: 40px 0 46px; scroll-margin-top: 150px; }
+.section-header { position: relative; gap: 15px; margin-bottom: 22px; }
+.section-title { padding: 0; border: 0; border-radius: 0; color: var(--text); background: transparent; box-shadow: none; font-size: clamp(1.35rem, 3vw, 1.8rem); letter-spacing: -.025em; }
+.section-title::before { inset-inline-start: auto; position: static; display: inline-block; width: 7px; height: 1em; margin-inline-end: 10px; transform: none; border-radius: 3px; background: var(--primary); box-shadow: 3px 3px 0 var(--accent-pop); vertical-align: -.08em; }
+.section-header::after { height: 1px; background: var(--border); mask-image: none; }
+.section-note { color: var(--text-muted); }
+.items-grid { gap: 14px; }
+.item-card { min-height: 168px; padding: 0 18px 17px; border: 1px solid var(--border); border-radius: 15px; background: #fff; box-shadow: var(--card-shadow); }
+.item-card::before { opacity: .5; }
+.item-card::after { width: 4px; height: 38px; inset-inline-start: 0; top: 22px; border-radius: 0 4px 4px 0; background: var(--accent-coral); opacity: .9; }
+html[dir="rtl"] .item-card::after { border-radius: 4px 0 0 4px; }
+.item-card:hover { transform: translateY(-3px); border-color: rgba(197,31,45,.25); box-shadow: 0 14px 30px rgba(28,23,18,.1); }
+.item-card-meta { min-height: 42px; border-color: #eeeae3; }
+.item-card-mark { border-radius: 50%; transform: none; }
+.item-category-label { color: #817c74; }
+.item-title { font-size: 1.13rem; }
+.item-desc { color: #69655e; line-height: 1.5; }
+.item-price { margin-top: 14px; padding-top: 12px; border-color: #eeeae3; color: var(--primary); font-size: 1.04rem; }
+.new-badge { border-radius: 5px; color: #171717; background: var(--accent-pop); box-shadow: none; }
+.modal-card, .drawer-panel { border-radius: 20px; }
+@media (max-width: 640px) {
+  .view-home { padding: 14px 16px 24px; }
+  .home-center { padding: 34px 18px 38px; margin: 18px auto; border-radius: 20px; }
+  .home-logo-wrap { margin-bottom: 20px; }
+  .home-subtitle { margin-bottom: 26px; }
+  .menu-content { padding: 18px 14px 40px; }
+  .menu-notice { padding: 15px 18px; }
+  .menu-section { margin: 32px 0 38px; }
+  .items-grid { grid-template-columns: 1fr; gap: 11px; }
+  .item-card { min-height: 152px; }
+}
+
 /* Hand-drawn botanical and checker details adapted to the cafe identity. */
 .menu-section {
   position: relative;
@@ -2126,4 +2208,52 @@ html[dir="rtl"] .item-card::before {
     min-height: 68px;
     padding-inline-end: 76px;
   }
+}
+
+/* Keep the new layout clean on narrow screens. */
+@media (max-width: 640px) {
+  .menu-section::before { display: none; }
+  .section-header { min-height: 0; padding-inline-end: 0; }
+}
+/* Final TIFA visual pass */
+.view-home::before, .view-home::after, .home-center::before, .home-center::after,
+.home-logo-wrap::before, .home-logo-wrap::after { display: none; }
+.home-center { position: relative; max-width: 880px; padding: 42px 36px 48px; margin: 30px auto; border: 1px solid rgba(23,23,23,.08); border-radius: 28px; background: rgba(255,255,255,.68); box-shadow: 0 24px 80px rgba(36,28,20,.07); }
+.home-logo-wrap { border: 7px solid #fff; border-radius: 24px; background: #fff; box-shadow: 0 14px 36px rgba(197,31,45,.16); }
+.home-title { color: #171717; font-size: clamp(2.7rem, 8vw, 5.2rem); text-shadow: 4px 4px 0 #f1df38; }
+.home-subtitle { margin: 14px 0 34px; padding: 0; }
+.home-subtitle::before, .home-subtitle::after { display: none; }
+.pill-btn { min-height: 56px; border-radius: 12px; font-weight: 800; }
+.pill-btn-primary { color: #fff; background: #c51f2d; box-shadow: 4px 4px 0 #f1df38; }
+.pill-btn-outline { border: 1.5px solid #191919; color: #171717; background: #fff; }
+.circle-btn { color: #171717; background: #fff; border: 1px solid #e4dfd5; box-shadow: 0 3px 12px rgba(20,20,20,.06); }
+.menu-header { border: 0; border-bottom: 1px solid #e4dfd5; box-shadow: 0 3px 16px rgba(20,20,20,.045); }
+.menu-header::before { display: none; }
+.category-bar { background: rgba(247,245,239,.96); border-color: #e4dfd5; backdrop-filter: blur(12px); }
+.category-pill { border: 1px solid #e4dfd5; border-radius: 999px; padding: 9px 17px; background: #fff; box-shadow: none; }
+.category-pill.active { border-color: #171717; color: #fff; background: #171717; box-shadow: inset 0 -3px 0 #f1df38; }
+.menu-content { width: min(100%, 1360px); margin: 0 auto; padding: 24px clamp(16px, 3vw, 42px) 54px; }
+.menu-notice { padding: 19px 24px; border: 0; border-radius: 14px; color: #fff; background: #191919; box-shadow: 4px 4px 0 #f1df38; }
+.menu-notice p + p { color: rgba(255,255,255,.72); }
+.menu-section { margin: 40px 0 46px; }
+.section-header { gap: 15px; margin-bottom: 22px; min-height: 0; padding: 0; }
+.section-title { padding: 0; border: 0; border-radius: 0; color: #171717; background: transparent; box-shadow: none; font-size: clamp(1.35rem, 3vw, 1.8rem); }
+.section-title::before { position: static; display: inline-block; width: 7px; height: 1em; margin-inline-end: 10px; transform: none; border-radius: 3px; background: #c51f2d; box-shadow: 3px 3px 0 #f1df38; vertical-align: -.08em; }
+.section-header::after { height: 1px; background: #e4dfd5; mask-image: none; }
+.item-card { min-height: 168px; padding: 0 18px 17px; border: 1px solid #e4dfd5; border-radius: 15px; background: #fff; box-shadow: 0 8px 24px rgba(28,23,18,.055); }
+.item-card::after { width: 4px; height: 38px; inset-inline-start: 0; top: 22px; border-radius: 0 4px 4px 0; background: #f2702d; opacity: .9; }
+html[dir="rtl"] .item-card::after { border-radius: 4px 0 0 4px; }
+.item-card:hover { transform: translateY(-3px); border-color: rgba(197,31,45,.25); box-shadow: 0 14px 30px rgba(28,23,18,.1); }
+.item-card-mark { border-radius: 50%; transform: none; }
+.item-title { font-size: 1.13rem; }
+.item-desc { color: #69655e; line-height: 1.5; }
+.item-price { margin-top: 14px; padding-top: 12px; border-color: #eeeae3; color: #c51f2d; font-size: 1.04rem; }
+.new-badge { border-radius: 5px; color: #171717; background: #f1df38; box-shadow: none; }
+@media (max-width: 640px) {
+  .home-center { padding: 34px 18px 38px; margin: 18px auto; border-radius: 20px; }
+  .menu-content { padding: 18px 14px 40px; }
+  .menu-notice { padding: 15px 18px; }
+  .menu-section { margin: 32px 0 38px; }
+  .items-grid { grid-template-columns: 1fr; gap: 11px; }
+  .item-card { min-height: 152px; }
 }

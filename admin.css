@@ -82,3 +82,25 @@ input:focus, textarea:focus, select:focus { border-color: var(--admin-primary); 
   border-color: var(--admin-primary);
   background: #fff;
 }
+
+/* TIFA admin visual refresh */
+:root { --admin-bg:#f7f5ef; --admin-surface:#fff; --admin-ink:#171717; --admin-muted:#68645d; --admin-border:#e4dfd5; --admin-primary:#c51f2d; --admin-primary-hover:#a91623; --admin-danger:#a91623; }
+body { background: radial-gradient(ellipse at 50% -15%, rgba(241,223,56,.2), transparent 48%), var(--admin-bg); }
+.admin-shell { width:min(1200px,calc(100% - 36px)); }
+.admin-topbar { min-height:78px; border-bottom-color:#ded8cc; }
+.admin-brand { color:#171717; letter-spacing:.04em; }
+.admin-brand span { display:inline-block; padding:4px 9px; border-radius:5px; color:#171717; background:#f1df38; font-size:.75rem; }
+.login-panel { position:relative; overflow:hidden; margin-top:clamp(40px,9vh,94px); padding:36px; border:1px solid #e4dfd5; border-radius:20px; box-shadow:0 24px 70px rgba(34,25,18,.09); }
+.login-panel::before { content:""; position:absolute; inset:0 0 auto; height:7px; background:linear-gradient(90deg,#c51f2d 0 58%,#f2702d 58% 76%,#f1df38 76%); }
+.eyebrow { color:#c51f2d; letter-spacing:.03em; }
+.login-panel h1, .workspace-heading h1 { font-size:1.75rem; letter-spacing:-.03em; }
+input, textarea, select { min-height:46px; border-radius:10px; border-color:#dcd6ca; }
+.button { min-height:44px; border-radius:10px; }
+.button-primary { background:#c51f2d; box-shadow:0 4px 0 #f1df38; }
+.admin-tabs { border:0; border-radius:12px; background:#eae6de; }
+.admin-tab { border-radius:9px; }
+.admin-tab.active { color:#fff; background:#171717; box-shadow:inset 0 -3px 0 #f1df38; }
+.admin-panel { border-radius:16px; box-shadow:0 8px 28px rgba(34,25,18,.045); }
+.editor-sidebar { border-radius:12px; background:#f9f7f2; }
+.price-row-editor { border-radius:12px; background:#faf9f6; }
+@media (max-width:760px) { .admin-shell{width:calc(100% - 24px)} .login-panel{padding:28px 22px} }
