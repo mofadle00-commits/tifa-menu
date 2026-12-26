@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="styles-refresh.css?v=full-liquid-1" />
+  <link rel="stylesheet" href="styles-refresh.css?v=tifa-bold-13" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -38,14 +38,36 @@
         <div class="home-logo-wrap">
           <img id="home-logo" src="assets/logo.jpg" alt="TIFA Restaurant & Café" class="home-logo" />
         </div>
-        <h1 id="home-brand-name" class="home-title">TIFA</h1>
+        <h1 id="home-brand-name" class="home-title">مطعم TIFA</h1>
         <p id="home-brand-sub" class="home-subtitle"></p>
+
+        <div class="home-sticker-strip" aria-hidden="true">
+          <div class="home-sticker-tile"><img src="assets/sticker-burger.jpg" alt="" /></div>
+          <div class="home-sticker-tile"><img src="assets/sticker-chicken.jpg" alt="" /></div>
+          <div class="home-sticker-tile"><img src="assets/sticker-grill.jpg" alt="" /></div>
+          <div class="home-sticker-tile"><img src="assets/sticker-extra.jpg" alt="" /></div>
+        </div>
 
         <div class="home-cta-stack">
           <button type="button" class="pill-btn pill-btn-primary" data-action="go-menu" id="btn-main-menu"></button>
           <button type="button" class="pill-btn pill-btn-outline" data-action="go-feedback" id="btn-home-feedback"></button>
         </div>
       </main>
+
+      <div class="tifa-marquee" aria-hidden="true">
+        <div class="tifa-marquee-track">
+          <span>TIFA</span><span class="dot">✦</span>
+          <span>قرب × جرب</span><span class="dot">✦</span>
+          <span>طعم البلدي</span><span class="dot">✦</span>
+          <span>مشويات على الفحم</span><span class="dot">✦</span>
+          <span>برجر TIFA</span><span class="dot">✦</span>
+          <span>TIFA</span><span class="dot">✦</span>
+          <span>قرب × جرب</span><span class="dot">✦</span>
+          <span>طعم البلدي</span><span class="dot">✦</span>
+          <span>مشويات على الفحم</span><span class="dot">✦</span>
+          <span>برجر TIFA</span><span class="dot">✦</span>
+        </div>
+      </div>
 
       <footer class="home-socials" id="home-socials"></footer>
     </section>
@@ -104,6 +126,11 @@
 
       <!-- Menu Body -->
       <main class="menu-main">
+        <div class="hero-poster">
+          <div class="hero-poster-badge">TIFA • قرب × جرب</div>
+          <h1 class="hero-poster-title">طعم البلدي<br />على أصوله</h1>
+          <p class="hero-poster-sub">مشويات على الفحم • برجر • سندوتشات • وجبات</p>
+        </div>
         <div class="menu-notice" id="menu-notice"></div>
         <div id="menu-sections"></div>
         <div id="empty-search" class="empty-state" hidden>

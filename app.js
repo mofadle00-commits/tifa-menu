@@ -164,7 +164,7 @@
   function renderHome() {
     const brandName = document.getElementById("home-brand-name");
     const localizedBrandName = loc(DATA.brand.name);
-    brandName.textContent = "TIFA";
+    brandName.textContent = localizedBrandName || "مطعم TIFA";
     brandName.dataset.wordmark = "TIFA";
     document.getElementById("home-brand-sub").textContent = loc(DATA.brand.tagline);
     document.getElementById("btn-main-menu").textContent = t("mainMenu");
@@ -275,6 +275,7 @@
             const desc = loc(item.description);
             return `
               <button type="button" class="item-card" data-item-id="${escapeHtml(item.id)}">
+                <div class="item-accent-bar dish-theme-${escapeHtml(item.theme || cat.theme || "meat")}" aria-hidden="true"></div>
                 <div class="item-card-meta">
                   <span class="item-card-mark dish-theme-${escapeHtml(item.theme || cat.theme || "meat")}" aria-hidden="true"></span>
                   <span class="item-category-label">${escapeHtml(loc(cat.name))}</span>

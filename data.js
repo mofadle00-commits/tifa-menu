@@ -1,7 +1,7 @@
 window.TIFA_DATA = {
   brand: {
     name: {
-      ar: "مطعم تيفا",
+      ar: "مطعم TIFA",
       en: "TIFA Restaurant",
     },
     fullName: {
@@ -49,7 +49,7 @@ window.TIFA_DATA = {
       favoritesTitle: "الأصناف المفضلة",
       noFavorites: "لسه ما ضفتش أي أصناف للمفضلة.",
       noticeLines: [
-        "مطعم وكافيه TIFA — قرب × جرب طعم البلدي الأصلي!",
+        "مطعم وكافيه TIFA — طعم البلدي الأصلي!",
         "جميع السندوتشات والوجبات والمشويات تحضر طازجة عند الطلب.",
       ],
       aboutWelcome: "نورتونا في مطعم وكافيه TIFA! طعم مميز وجودة تستحق التجربة.",
